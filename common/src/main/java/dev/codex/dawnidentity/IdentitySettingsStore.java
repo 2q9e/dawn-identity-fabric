@@ -24,8 +24,8 @@ final class IdentitySettingsStore {
         try (InputStream input = Files.newInputStream(configPath)) {
             properties.load(input);
             return Boolean.parseBoolean(properties.getProperty("enabled", "false"));
-        } catch (IOException exception) {
-            logger.error("Could not read Dawn Identity config; defaulting to OFF", exception);
+        } catch (IOException | IllegalArgumentException exception) {
+            logger.error("Could not read or parse Dawn Identity config; defaulting to OFF", exception);
             return false;
         }
     }

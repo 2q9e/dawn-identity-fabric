@@ -5,6 +5,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,6 +21,14 @@ class IdentitySettingsStoreTest {
     @Test
     void missingConfigDefaultsOff() {
         assertFalse(IdentitySettingsStore.load(temporaryDirectory.resolve("dawn-identity.properties"), LOGGER));
+    }
+
+    @Test
+    void malformedConfigDefaultsOff() throws IOException {
+        Path configPath = temporaryDirectory.resolve("dawn-identity.properties");
+        Files.writeString(configPath, "enabled=\\uZZZZ");
+
+        assertFalse(IdentitySettingsStore.load(configPath, LOGGER));
     }
 
     @Test
