@@ -3,15 +3,12 @@ package dev.codex.dawnidentity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class DawnIdentityClient implements ClientModInitializer {
-    private static final int BUTTON_WIDTH = 112;
-    private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_MARGIN = 8;
-
     @Override
     public void onInitializeClient() {
         IdentityConfig.load();
@@ -21,19 +18,28 @@ public final class DawnIdentityClient implements ClientModInitializer {
                 return;
             }
 
-            int buttonWidth = Math.min(BUTTON_WIDTH, Math.max(1, scaledWidth - BUTTON_MARGIN * 2));
-            int x = Math.max(BUTTON_MARGIN, scaledWidth - buttonWidth - BUTTON_MARGIN);
+            int buttonWidth = IdentityToggleLayout.buttonWidth(scaledWidth);
+            int buttonHeight = IdentityToggleLayout.buttonHeight(scaledHeight);
+            int x = IdentityToggleLayout.buttonX(scaledWidth, buttonWidth);
+            int y = IdentityToggleLayout.buttonY(scaledHeight, buttonHeight);
 
-            ButtonWidget toggle = ButtonWidget.builder(buttonText(), button -> {
+            ButtonWidget toggle = ButtonWidget.builder(buttonText(client, buttonWidth), button -> {
                 IdentityConfig.toggle();
-                button.setMessage(buttonText());
-            }).dimensions(x, 6, buttonWidth, BUTTON_HEIGHT).build();
+                button.setMessage(buttonText(client, buttonWidth));
+            }).dimensions(x, y, buttonWidth, buttonHeight).build();
 
             Screens.getButtons(screen).add(toggle);
         });
     }
 
-    private static Text buttonText() {
-        return Text.literal("Dawn ID: " + (IdentityConfig.isEnabled() ? "ON" : "OFF"));
+    private static Text buttonText(MinecraftClient client, int buttonWidth) {
+        boolean enabled = IdentityConfig.isEnabled();
+        String state = enabled ? "ON" : "OFF";
+        String fullLabel = "Dawn ID: " + state;
+        String abbreviatedLabel = "Dawn: " + state;
+        String label = IdentityToggleLayout.buttonLabel(enabled, buttonWidth,
+                client.textRenderer.getWidth(Text.literal(fullLabel)),
+                client.textRenderer.getWidth(Text.literal(abbreviatedLabel)));
+        return Text.literal(label);
     }
 }
